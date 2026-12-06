@@ -12,11 +12,16 @@ on:
         required: false
         type: string
         default: ""
+      # The SSH name has to resolve straight to the deploy host. Do not use an
+      # app hostname under origamisoftware.com: any of them may be put behind
+      # Cloudflare's proxy, which carries web traffic only. That happened to
+      # roots.origamisoftware.com, the default until 2026-12-05, on 2026-12-03,
+      # and port 22 has not answered on it since (smarks/ops-workflows#2).
       host:
-        description: "SSH host to deploy to"
+        description: "SSH host to deploy to. Must resolve directly to the host, not to a web proxy."
         required: false
         type: string
-        default: roots.origamisoftware.com
+        default: tarmar.duckdns.org
       user:
         description: "SSH user on the deploy host"
         required: false

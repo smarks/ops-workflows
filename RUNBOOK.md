@@ -1,7 +1,7 @@
 # Runbook — add a new blue-green app on datahorde
 
 How to stand up a new Django app behind HTTPS on **datahorde**
-(`roots.origamisoftware.com`, 47.14.230.188) using this repo's shared
+(SSH name `tarmar.duckdns.org`) using this repo's shared
 blue-green deploy workflow. Written from the melee bring-up; orge / tarmar /
 vct / jobmaster / pa are all deployed this same way — copy the closest one.
 
@@ -69,8 +69,10 @@ Copy these from melee (or the most similar app) and swap names/ports:
        secrets:
          ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
    ```
-   The reusable workflow defaults `host: roots.origamisoftware.com` (= datahorde)
-   and `user: sam`; only override if deploying elsewhere.
+   The reusable workflow defaults `host: tarmar.duckdns.org` (= datahorde)
+   and `user: sam`; only override if deploying elsewhere. The default was
+   `roots.origamisoftware.com` until 2026-12-05; that name has resolved to
+   Cloudflare since 2026-12-03 and no longer answers SSH (#2).
 4. **Repo secrets:** `DEPLOY_SSH_KEY` (private key authorized for `sam@datahorde`)
    and `MAIL_PASSWORD` (for the failure-notify job).
 
@@ -136,8 +138,9 @@ sudo certbot --nginx -d <app>.origamisoftware.com --non-interactive --redirect
 curl -sI https://<app>.origamisoftware.com | head -1     # expect HTTP/1.1 200 OK
 ```
 
-Make sure DNS for `<app>.origamisoftware.com` resolves to **47.14.230.188**
-(CNAME to `roots.origamisoftware.com` / `tarmar.duckdns.org`) before running
+Make sure DNS for `<app>.origamisoftware.com` resolves to the host
+(a DNS-only CNAME to `tarmar.duckdns.org`; not to `roots.origamisoftware.com`,
+which has resolved to Cloudflare since 2026-12-03) before running
 certbot — the HTTP-01 challenge needs it reachable on port 80.
 
 ---
